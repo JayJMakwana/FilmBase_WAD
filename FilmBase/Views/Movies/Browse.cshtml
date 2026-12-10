@@ -9,7 +9,9 @@
     <!-- Header bar -->
     <div class="flex items-center justify-between border-b border-white/[0.08] pb-5 mb-8">
         <div class="flex items-center gap-4">
-            <a asp-action="Index" class="p-2 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/10 transition-colors flex items-center gap-2 text-xs font-semibold text-decoration-none">
+            <a href="javascript:void(0);"
+               onclick="if (document.referrer && document.referrer.startsWith(window.location.origin)) { history.back(); } else { window.location.href = '@Url.Action("Index", "Movies")'; }"
+               class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/10 text-xs font-medium transition-colors text-decoration-none cursor-pointer">
                 <span>←</span>
                 <span>Back</span>
             </a>

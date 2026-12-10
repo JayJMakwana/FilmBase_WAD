@@ -179,5 +179,37 @@ namespace FilmBase.Services
             var data = JsonSerializer.Deserialize<TmdbSearchResponse>(jsonString, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             return data?.Results ?? new List<TmdbMovieDto>();
         }
+        public async Task<List<TmdbPersonDto>> SearchActorsAsync(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return new List<TmdbPersonDto>();
+
+            var response = await _httpClient.GetAsync($"{_workerUrl}/search/person?query={Uri.EscapeDataString(query)}&include_adult=true");
+            response.EnsureSuccessStatusCode();
+            var jsonString = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<TmdbPersonSearchResponse>(jsonString, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            return data?.Results?
+                .OrderByDescending(p => p.Popularity)
+                .ToList() ?? new List<TmdbPersonDto>();
+        }
+
+        public async Task<List<TmdbMovieDto>> GetActorCreditsAsync(int personId)
+        {
+            var response = await _httpClient.GetAsync($"{_workerUrl}/person/{personId}/combined_credits");
+            response.EnsureSuccessStatusCode();
+            var jsonString = await response.Content.ReadAsStringAsync();
+            var data = JsonSerializer.Deserialize<TmdbCombinedCreditsResponse>(jsonString, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (data?.Cast == null)
+                return new List<TmdbMovieDto>();
+
+            return data.Cast
+                .Where(c => (c.MediaType == "movie" || c.MediaType == "tv") && !string.IsNullOrEmpty(c.PosterPath))
+                .GroupBy(c => new { c.Id, c.MediaType })
+                .Select(g => g.First())
+                .OrderByDescending(c => c.VoteAverage)
+                .ToList();
+        }
     }
 }

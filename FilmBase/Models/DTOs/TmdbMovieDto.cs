@@ -63,6 +63,8 @@ namespace FilmBase.Models.DTOs
 
     public class TmdbCast
     {
+        [JsonPropertyName("id")]
+        public int Id { get; set; }
         [JsonPropertyName("name")]
         public string? Name { get; set; }
 

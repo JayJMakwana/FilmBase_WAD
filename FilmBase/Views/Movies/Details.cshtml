@@ -22,9 +22,11 @@
     <div class="relative pt-4">
         <!-- Navigation Breadcrumb -->
         <div class="mb-6">
-            <a asp-action="Index" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/10 text-xs font-medium transition-colors text-decoration-none">
+            <a href="javascript:void(0);"
+               onclick="if (document.referrer && document.referrer.startsWith(window.location.origin)) { history.back(); } else { window.location.href = '@Url.Action("Index", "Movies")'; }"
+               class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/10 text-xs font-medium transition-colors text-decoration-none cursor-pointer">
                 <span>←</span>
-                <span>Back to Browse</span>
+                <span>Back</span>
             </a>
         </div>
 
@@ -115,7 +117,12 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             @foreach (var member in Model.Credits.Cast.Take(12))
                             {
-                                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] transition-colors">
+                                <a asp-controller="Movies"
+                                   asp-action="ActorCredits"
+                                   asp-route-id="@member.Id"
+                                   asp-route-name="@member.Name"
+                                   asp-route-profilePath="@member.ProfilePath"
+                                   class="group flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] hover:border-indigo-500/40 transition-all text-decoration-none">
                                     @if (!string.IsNullOrEmpty(member.ProfilePath))
                                     {
                                         <img src="https://wsrv.nl/?url=image.tmdb.org/t/p/w185@(member.ProfilePath)" alt="@member.Name" class="w-11 h-11 rounded-lg object-cover flex-shrink-0 border border-white/10" onerror="this.style.display='none';" />
@@ -128,7 +135,7 @@
                                     }
 
                                     <div class="min-w-0 flex-1">
-                                        <h4 class="text-xs sm:text-sm font-semibold text-white truncate m-0">
+                                        <h4 class="text-xs sm:text-sm font-semibold text-white group-hover:text-indigo-300 transition-colors truncate m-0">
                                             @member.Name
                                         </h4>
                                         @if (!string.IsNullOrEmpty(member.Character))
@@ -144,7 +151,7 @@
                                             </p>
                                         }
                                     </div>
-                                </div>
+                                </a>
                             }
                         </div>
                     }

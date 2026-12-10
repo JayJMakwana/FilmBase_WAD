@@ -19,5 +19,7 @@ namespace FilmBase.Services
         Task<IEnumerable<TmdbMovieDto>> GetSciFiMoviesAsync(int page = 1);
         Task<IEnumerable<TmdbMovieDto>> GetGujaratiMoviesAsync(int page = 1);
         Task<IEnumerable<TmdbMovieDto>> GetSouthIndianMoviesAsync(int page = 1);
+        Task<List<TmdbPersonDto>> SearchActorsAsync(string query);
+        Task<List<TmdbMovieDto>> GetActorCreditsAsync(int personId);
     }
 }

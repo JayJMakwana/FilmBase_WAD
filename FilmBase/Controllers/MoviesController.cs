@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Memory;
+﻿using FilmBase.Models;
+using FilmBase.Models.DTOs;
 using FilmBase.Services;
-using FilmBase.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using System.Security.Claims;
 
 namespace FilmBase.Controllers
@@ -118,7 +119,27 @@ namespace FilmBase.Controllers
 
             return View(movies);
         }
+        public async Task<IActionResult> SearchActors(string? query)
+        {
+            ViewData["Query"] = query;
+            if (string.IsNullOrWhiteSpace(query))
+                return View(new List<TmdbPersonDto>());
 
+            var actors = await _movieService.SearchActorsAsync(query);
+            return View(actors);
+        }
+
+        public async Task<IActionResult> ActorCredits(int id, string? name, string? profilePath)
+        {
+            if (id <= 0)
+                return RedirectToAction("SearchActors");
+
+            var credits = await _movieService.GetActorCreditsAsync(id);
+            ViewData["ActorName"] = name ?? "Actor";
+            ViewData["ProfilePath"] = profilePath;
+
+            return View(credits);
+        }
         public async Task<IActionResult> Browse(string category, int page = 1, bool ajax = false)
         {
             IEnumerable<FilmBase.Models.DTOs.TmdbMovieDto> movies = new List<FilmBase.Models.DTOs.TmdbMovieDto>();

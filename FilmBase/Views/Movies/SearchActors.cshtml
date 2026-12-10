@@ -1,0 +1,67 @@
+@model IEnumerable<FilmBase.Models.DTOs.TmdbPersonDto>
+@{
+    var query = ViewData["Query"] as string ?? "";
+    ViewData["Title"] = "Search by Actor";
+}
+
+<div class="py-4 max-w-6xl mx-auto">
+    <div class="border-b border-white/[0.08] pb-6 mb-8">
+        <h1 class="text-3xl font-extrabold text-white font-display m-0">Search by Actor</h1>
+        <p class="text-xs text-slate-400 mt-1 mb-4">Find an actor to browse all their movies and TV series</p>
+
+        <form asp-controller="Movies" asp-action="SearchActors" method="get" class="flex gap-2 max-w-xl">
+            <input type="text"
+                   name="query"
+                   value="@query"
+                   placeholder="Enter actor name (e.g., Robert Downey Jr.)..."
+                   required
+                   class="flex-1 px-4 py-2.5 text-sm bg-[#101422] text-white border border-white/10 rounded-xl focus:outline-none focus:border-indigo-500 placeholder:text-slate-500" />
+            <button type="submit"
+                    class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold transition-all cursor-pointer border-0">
+                Search
+            </button>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(query))
+    {
+        if (Model != null && Model.Any())
+        {
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                @foreach (var actor in Model)
+                {
+                    <a asp-controller="Movies"
+                       asp-action="ActorCredits"
+                       asp-route-id="@actor.Id"
+                       asp-route-name="@actor.Name"
+                       asp-route-profilePath="@actor.ProfilePath"
+                       class="group rounded-xl overflow-hidden bg-[#111522] border border-white/[0.08] hover:border-indigo-500/50 transition-all hover:scale-[1.03] text-decoration-none block">
+                        <div class="aspect-[2/3] w-full bg-[#181d2f] overflow-hidden">
+                            @if (!string.IsNullOrEmpty(actor.ProfilePath))
+                            {
+                                <img src="https://wsrv.nl/?url=image.tmdb.org/t/p/w300@(actor.ProfilePath)"
+                                     alt="@actor.Name"
+                                     loading="lazy"
+                                     class="w-full h-full object-cover" />
+                            }
+                            else
+                            {
+                                <div class="w-full h-full flex items-center justify-center text-slate-500 text-3xl">
+                                    👤
+                                </div>
+                            }
+                        </div>
+                        <div class="p-3">
+                            <div class="text-sm font-semibold text-white group-hover:text-indigo-300 truncate">@actor.Name</div>
+                            <div class="text-xs text-slate-400 truncate">@(actor.KnownForDepartment ?? "Acting")</div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-sm text-slate-400 text-center py-12">No actors found for "@query".</p>
+        }
+    }
+</div>

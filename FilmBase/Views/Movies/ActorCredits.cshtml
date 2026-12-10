@@ -1,0 +1,38 @@
+@model IEnumerable<FilmBase.Models.DTOs.TmdbMovieDto>
+@{
+    var actorName = ViewData["ActorName"] as string ?? "Actor";
+    var profilePath = ViewData["ProfilePath"] as string;
+    ViewData["Title"] = $"{actorName} · Movies & Series";
+}
+
+<div class="py-4">
+    <div class="flex items-center gap-4 border-b border-white/[0.08] pb-6 mb-8">
+        @if (!string.IsNullOrEmpty(profilePath))
+        {
+            <img src="https://wsrv.nl/?url=image.tmdb.org/t/p/w185@(profilePath)"
+                 alt="@actorName"
+                 class="w-16 h-16 rounded-full object-cover border border-white/15" />
+        }
+        <div>
+            <a href="javascript:void(0);"
+               onclick="if (document.referrer && document.referrer.startsWith(window.location.origin)) { history.back(); } else { window.location.href = '@Url.Action("Index", "Movies")'; }"
+               class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/10 text-xs font-medium transition-colors text-decoration-none cursor-pointer">
+                <span>←</span>
+                <span>Back</span>
+            </a>
+            <h1 class="text-3xl font-extrabold text-white font-display m-0 mt-1">@actorName</h1>
+            <p class="text-xs text-slate-400 m-0 mt-1">@(Model?.Count() ?? 0) movies & TV series</p>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <partial name="_MovieCards" model="Model" />
+        </div>
+    }
+    else
+    {
+        <p class="text-sm text-slate-400 text-center py-12">No movies or series found for @actorName.</p>
+    }
+</div>
